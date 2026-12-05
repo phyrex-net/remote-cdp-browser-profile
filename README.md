@@ -10,9 +10,10 @@ SSRF allowlist that blocks private addresses by default, and the panel proof tha
 is up" from "you have control."
 
 Placeholders stand in for addresses and paths: `<remote-lan-ip>` and `<meshnet-ip>` for the host,
-`<profile>` for the Chrome profile directory, `~` for the user's home. Nothing here assumes a particular
-hostname, subnet or service manager — where a mechanism depends on a helper, the step states what the
-helper must do rather than naming one you don't have.
+`<profile>` for the Chrome profile directory (the examples use `~/.openclaw-kiosk` as one), `~` for the
+user's home. Nothing here assumes a particular hostname or subnet — where a mechanism depends on a
+helper or an init system, the step states what it must do and shows one concrete form rather than
+assuming you run the same one.
 
 ## Install
 

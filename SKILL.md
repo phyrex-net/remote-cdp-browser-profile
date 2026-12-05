@@ -32,6 +32,7 @@ pkill -x chrome && sleep 3                    # exact comm, cannot match the she
 DISPLAY=:0 wmctrl -l                          # expect no Chrome window left
 rm -f ~/.openclaw-kiosk/Singleton{Lock,Socket,Cookie}
 cd ~ && DISPLAY=:0 setsid nohup ./kiosk.sh "<url>" >/tmp/kiosk.log 2>&1 </dev/null &
+# (kiosk.sh = your launcher; the §1 command is all it needs to run)
 sleep 12; DISPLAY=:0 wmctrl -l; curl -s --max-time 4 http://127.0.0.1:9222/json/version | head -c 120
 ```
 
@@ -48,7 +49,7 @@ Pass the URL the owner should be looking at: a fresh kiosk opens exactly that pa
 
 `exec host=node` runs synchronously with no continuation session, so the launch must be `setsid nohup ... &` with a `sleep` in the same command; a bare background job dies with the shell that started it.
 
-Confirm the window reports desktop `0`. If it landed elsewhere, `wmctrl -s 0` switches and `wmctrl -r "<title>" -t 0` moves it — the owner sees the workspace that is active, not the one you think you launched into. `xdotool` is not installed on this box; `wmctrl` and `xwininfo` are.
+Confirm the window reports desktop `0`. If it landed elsewhere, `wmctrl -s 0` switches and `wmctrl -r "<title>" -t 0` moves it — the owner sees the workspace that is active, not the one you think you launched into. if `xdotool` is absent, `wmctrl` and `xwininfo` usually cover the same ground.
 
 A revived window that renders signed out is not a corrupt profile. Read the cookie store before concluding anything: `python3` with `sqlite3` on `<profile>/Default/Cookies`, `select name,is_persistent,expires_utc from cookies where host_key like '%<site>%'`. Site rows with no session cookie (e.g. `substack.sid`) mean the login is gone, not damaged. Re-authenticate through the site's own email-code flow and read the code from the owner's mailbox with whatever mail access you have; an owner-domain address can land in a different authenticated mailbox than the one you expect. After signing in, the session row reads `persistent=1` and a reload still shows you signed in — that pair is the proof, not the rendered page.
 
@@ -154,7 +155,7 @@ A returned `targetId`, a rendered screenshot, and a lit panel are the proof. Rep
 
 ## 6. Make it survive a reboot
 
-The forwarder and the kiosk are background processes and die with the machine. Say so explicitly when handing over, then install them as systemd user units (or a root unit for the kiosk if it must own `:0`) so the browser role comes back unattended.
+The forwarder and the kiosk are background processes and die with the machine. Say so explicitly when handing over, then install them as your init system's user units (systemd shown here; a root unit for the kiosk if it must own `:0`) so the browser role comes back unattended.
 
 ## Standing preferences
 
